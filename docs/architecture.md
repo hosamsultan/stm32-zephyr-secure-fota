@@ -42,9 +42,10 @@ flowchart LR
     SIGN -- "signed, encrypted image" --> SRV
     SIGN -- "signed, encrypted image" --> PC
     SRV --> ESP
-    ESP -- "SMP over UART" --> BOOT
-    PC -- "SMP over UART" --> BOOT
-    BOOT -- "boots only if signature,<br/>version and integrity are valid" --> APP
+    ESP -- "SMP over UART:<br/>image written to slot1" --> APP
+    PC -- "SMP over UART:<br/>image written to slot1" --> APP
+    APP -- "reset" --> BOOT
+    BOOT -- "boots the new image only if signature,<br/>version and integrity are valid" --> APP
 
     style TRUSTED_DEV fill:#e6f4ea,stroke:#2e7d32
     style TRUSTED_DEV2 fill:#e6f4ea,stroke:#2e7d32
@@ -122,13 +123,8 @@ flowchart TB
 The F411 has 512 KB of flash in **unequal sectors** (4 x 16 KB, 1 x 64 KB, 3 x 128 KB), and each MCUboot slot must align to sector boundaries. That limits the application to **128 KB**, and swap-using-scratch needs a scratch area as large as the largest sector (128 KB). The upstream board files define no MCUboot partitions, so the project adds its own devicetree overlay (issue #2).
 
 ```mermaid
-block-beta
-    columns 1
-    A["0x00000 - 0x0FFFF | boot (MCUboot) | 64 KB | sectors 0-3 (4 x 16 KB) | WRP protected"]
-    B["0x10000 - 0x1FFFF | storage (settings) | 64 KB | sector 4"]
-    C["0x20000 - 0x3FFFF | slot0: primary, running image | 128 KB | sector 5"]
-    D["0x40000 - 0x5FFFF | slot1: secondary, downloaded update | 128 KB | sector 6"]
-    E["0x60000 - 0x7FFFF | scratch: used during swap | 128 KB | sector 7"]
+flowchart LR
+    A["<b>boot</b><br/>MCUboot<br/>64 KB"] --- B["<b>storage</b><br/>settings<br/>64 KB"] --- C["<b>slot0</b><br/>running image<br/>128 KB"] --- D["<b>slot1</b><br/>update<br/>128 KB"] --- E["<b>scratch</b><br/>swap area<br/>128 KB"]
 
     style A fill:#fdecea,stroke:#c62828
     style B fill:#eceff1,stroke:#546e7a
@@ -136,6 +132,14 @@ block-beta
     style D fill:#e3f2fd,stroke:#1565c0
     style E fill:#fff8e1,stroke:#f9a825
 ```
+
+| Partition | Address range | Size | Sectors | Notes |
+|---|---|---|---|---|
+| boot | 0x00000 - 0x0FFFF | 64 KB | 0-3 (4 x 16 KB) | MCUboot, write-protected (WRP) |
+| storage | 0x10000 - 0x1FFFF | 64 KB | 4 | settings / NVS |
+| slot0 | 0x20000 - 0x3FFFF | 128 KB | 5 | primary: the running image |
+| slot1 | 0x40000 - 0x5FFFF | 128 KB | 6 | secondary: downloaded update |
+| scratch | 0x60000 - 0x7FFFF | 128 KB | 7 | temporary area used during swap |
 
 ## 5. Build, sign and release
 

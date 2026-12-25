@@ -37,9 +37,10 @@ flowchart LR
     SIGN -- "signed, encrypted image" --> SRV
     SIGN -- "signed, encrypted image" --> PC
     SRV --> ESP
-    ESP -- "SMP over UART" --> BOOT
-    PC -- "SMP over UART" --> BOOT
-    BOOT -- "boots only if signature,<br/>version and integrity are valid" --> APP
+    ESP -- "SMP over UART:<br/>image written to slot1" --> APP
+    PC -- "SMP over UART:<br/>image written to slot1" --> APP
+    APP -- "reset" --> BOOT
+    BOOT -- "boots the new image only if signature,<br/>version and integrity are valid" --> APP
 
     style TRUSTED_DEV fill:#e6f4ea,stroke:#2e7d32
     style TRUSTED_DEV2 fill:#e6f4ea,stroke:#2e7d32
