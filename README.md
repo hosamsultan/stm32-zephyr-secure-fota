@@ -2,7 +2,9 @@
 
 Secure boot and firmware-over-the-air (FOTA) updates for STM32 on Zephyr RTOS, using MCUboot.
 
-> **Status:** work in progress. See the [milestones](../../milestones) and [issues](../../issues) for the plan.
+> **Status:** work in progress. See the [milestones](https://github.com/hosamsultan/stm32-zephyr-secure-fota/milestones) and [issues](https://github.com/hosamsultan/stm32-zephyr-secure-fota/issues) for the plan.
+>
+> **Source code:** developed in a private repository. This public repository holds the documentation and the roadmap, and is updated automatically from it.
 
 ## Goals
 
